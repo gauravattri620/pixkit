@@ -1,6 +1,6 @@
 ## 0.1.2
 
-- Use a small Buy Me a Coffee badge in the README.
+- Use a smaller Buy Me a Coffee button in the README.
 
 ## 0.1.1
 
