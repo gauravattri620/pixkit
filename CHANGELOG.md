@@ -1,3 +1,7 @@
+## 0.1.1
+
+- Add Buy Me a Coffee link to README and `funding` in pubspec.
+
 ## 0.1.0
 
 - Initial release.
