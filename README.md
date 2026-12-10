@@ -2,7 +2,7 @@
 
 One widget for every image. `PixImage` shows network, asset, file, memory, SVG, GIF, WebP and Lottie images, and can also pick an image from the camera or gallery and crop it.
 
-[<img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="40">](https://www.buymeacoffee.com/gaurav.attri)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/gaurav.attri)
 
 ```dart
 PixImage('https://picsum.photos/400')     // cached network image
@@ -255,4 +255,4 @@ See [`example/`](example) for a demo of every source type, plus avatar and cover
 
 If pixkit saves you time, you can buy me a coffee ☕
 
-[<img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="40">](https://www.buymeacoffee.com/gaurav.attri)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/gaurav.attri)

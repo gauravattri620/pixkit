@@ -1,3 +1,7 @@
+## 0.1.2
+
+- Use a small Buy Me a Coffee badge in the README.
+
 ## 0.1.1
 
 - Add Buy Me a Coffee link to README and `funding` in pubspec.
