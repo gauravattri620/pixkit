@@ -2,8 +2,6 @@
 
 One widget for every image. `PixImage` shows network, asset, file, memory, SVG, GIF, WebP and Lottie images, and can also pick an image from the camera or gallery and crop it.
 
-[![Buy Me a Coffee](https://raw.githubusercontent.com/gauravattri620/pixkit/main/doc/buy-me-a-coffee.svg)](https://www.buymeacoffee.com/gaurav.attri)
-
 ```dart
 PixImage('https://picsum.photos/400')     // cached network image
 PixImage('assets/logo.svg')               // asset SVG
