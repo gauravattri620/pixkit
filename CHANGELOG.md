@@ -1,0 +1,13 @@
+## 0.1.0
+
+- Initial release.
+- `PixImage`: one widget for network, asset, file, memory, SVG, GIF, WebP and Lottie images.
+- Format detection by file extension or content.
+- Disk cache for network raster, SVG and Lottie.
+- Default skeleton, error (tap to retry) and empty states.
+- Camera and gallery picking with cropping (`PixPicker`, `PixImage.avatar`).
+- `PixPreview`: full-screen zoomable viewer (pinch, double-tap, swipe down to close, gallery, custom close button). `PixImage(preview: true)` opens it on tap.
+- `PixShape` (circle, rounded, squircle, stadium, beveled, custom) and `border` that follows the shape.
+- `PixStateStyle` to customize the empty and error tiles (text, icon, fill and text colors).
+- Free, fixed-ratio and circle crop modes (`PixCropOptions.free()`).
+- SVGs with no `viewBox` and a missing size are fixed up instead of rendering blank.
