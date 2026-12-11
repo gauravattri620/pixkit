@@ -38,6 +38,7 @@ class PixImage extends StatefulWidget {
     this.picker,
     this.onPicked,
     this.onPickError,
+    this.recoverLostPick = false,
     this.showEditBadge = true,
     this.preview = false,
     this.previewBuilder,
@@ -62,6 +63,7 @@ class PixImage extends StatefulWidget {
     ),
     this.onPicked,
     this.onPickError,
+    this.recoverLostPick = false,
     this.showEditBadge = true,
     this.preview = false,
     this.previewBuilder,
@@ -126,6 +128,11 @@ class PixImage extends StatefulWidget {
   /// Called on picker errors (e.g. permission denied).
   final ValueChanged<Object>? onPickError;
 
+  /// Android only: on startup, restores a photo that was picked right before
+  /// Android closed the app, and reports it through [onPicked].
+  /// Turn on for one picker per screen; the photo can only be claimed once.
+  final bool recoverLostPick;
+
   /// Shows a small edit icon when [picker] is set.
   final bool showEditBadge;
 
@@ -162,6 +169,9 @@ class _PixImageState extends State<PixImage> {
   void initState() {
     super.initState();
     _resolve();
+    if (_isPicker && widget.recoverLostPick) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _recover());
+    }
   }
 
   @override
@@ -196,15 +206,25 @@ class _PixImageState extends State<PixImage> {
     setState(() => _attempt++);
   }
 
-  Future<void> _pick() async {
+  Future<void> _pick() => _run(
+    () => PixPicker.pick(
+      context,
+      options: widget.picker!,
+      onView: _canPreview ? _openPreview : null,
+    ),
+  );
+
+  Future<void> _recover() => _run(
+    () => mounted
+        ? PixPicker.recoverLost(context, options: widget.picker!)
+        : Future.value(),
+  );
+
+  Future<void> _run(Future<PixPickResult?> Function() task) async {
     if (_picking) return;
     _picking = true;
     try {
-      final result = await PixPicker.pick(
-        context,
-        options: widget.picker!,
-        onView: _canPreview ? _openPreview : null,
-      );
+      final result = await task();
       if (result == null || !mounted) return;
       setState(() => _picked = result);
       widget.onPicked?.call(result);

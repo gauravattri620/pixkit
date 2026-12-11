@@ -149,6 +149,22 @@ final result = await PixPicker.pick(
 );
 ```
 
+#### Android: recover a photo after the app was closed
+
+Android can close your app to free memory while the camera is open. When the app reopens, the photo would normally be lost. Turn on `recoverLostPick` on one picker per screen to get it back through `onPicked`:
+
+```dart
+PixImage.avatar(user.photoUrl, recoverLostPick: true, onPicked: upload)
+```
+
+Without the widget, call this once on startup (it returns `null` when nothing was lost, and on other platforms):
+
+```dart
+final lost = await PixPicker.recoverLost(context, options: myOptions);
+```
+
+A recovered photo that wasn't cropped yet opens in the cropper first.
+
 ### Shapes and borders
 
 ```dart

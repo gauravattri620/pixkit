@@ -122,10 +122,18 @@ class PixPickResult {
 /// Picks an image from the gallery or camera, then optionally crops it.
 abstract final class PixPicker {
   static ImagePicker _picker = ImagePicker();
+  static ImageCropper _cropper = ImageCropper();
 
   /// Swaps the underlying picker. For tests.
   @visibleForTesting
   static set picker(ImagePicker value) => _picker = value;
+
+  /// Swaps the underlying cropper. For tests.
+  @visibleForTesting
+  static set cropper(ImageCropper value) => _cropper = value;
+
+  static bool get _isAndroid =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   /// Whether cropping works on this platform.
   static bool get canCrop =>
@@ -165,15 +173,46 @@ abstract final class PixPicker {
       imageQuality: options.imageQuality,
       preferredCameraDevice: options.preferredCamera,
     );
-    if (picked == null) return null;
+    if (picked == null || !context.mounted) return null;
+    return _crop(context, picked, options);
+  }
 
+  /// Gets back an image picked or cropped right before Android closed the
+  /// app (it can, to free memory, while the camera is open).
+  ///
+  /// Call once on startup, e.g. from `initState`. Returns `null` when nothing
+  /// was lost, and always on other platforms. A recovered photo that was not
+  /// cropped yet is cropped now with [options].
+  static Future<PixPickResult?> recoverLost(
+    BuildContext context, {
+    PixPickerOptions options = const PixPickerOptions(),
+  }) async {
+    if (!_isAndroid) return null;
+
+    final cropped = await _cropper.recoverImage();
+    if (cropped != null) {
+      return PixPickResult(file: XFile(cropped.path), cropped: true);
+    }
+
+    final lost = await _picker.retrieveLostData();
+    if (lost.exception != null) throw lost.exception!;
+    final file = lost.file;
+    if (lost.isEmpty || file == null || !context.mounted) return null;
+    return _crop(context, file, options);
+  }
+
+  static Future<PixPickResult?> _crop(
+    BuildContext context,
+    XFile picked,
+    PixPickerOptions options,
+  ) async {
     final crop = options.crop;
     if (crop == null || !canCrop) {
       return PixPickResult(file: picked, cropped: false);
     }
     if (!context.mounted) return null;
 
-    final cropped = await ImageCropper().cropImage(
+    final cropped = await _cropper.cropImage(
       sourcePath: picked.path,
       aspectRatio: crop.aspectRatio == null
           ? null
@@ -185,6 +224,8 @@ abstract final class PixPicker {
       uiSettings:
           crop.uiSettings ?? _defaultUiSettings(context, crop, options.labels),
     );
+    // The app survived, so drop the cropper's saved copy of this result.
+    if (_isAndroid) await _cropper.recoverImage();
     if (cropped == null) return null;
 
     return PixPickResult(file: XFile(cropped.path), cropped: true);

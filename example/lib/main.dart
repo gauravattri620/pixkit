@@ -96,6 +96,7 @@ class _DemoPageState extends State<DemoPage> {
               PixImage.avatar(
                 _avatar?.source,
                 preview: true,
+                recoverLostPick: true,
                 onPicked: (r) => setState(() => _avatar = r),
                 onPickError: (e) => _show('Could not pick: $e'),
               ),
