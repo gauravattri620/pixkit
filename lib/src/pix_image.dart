@@ -249,6 +249,7 @@ class _PixImageState extends State<PixImage> {
       animate: widget.animate,
       repeat: widget.repeat,
       cacheManager: widget.cacheManager,
+      devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       placeholder:
           widget.placeholder ?? (context) => PixSkeleton(width: w, height: h),
       error:

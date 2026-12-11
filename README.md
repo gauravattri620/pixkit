@@ -17,6 +17,7 @@ PixImage.avatar(user.photoUrl, onPicked: upload) // tap to pick + crop
 - **Any format.** PNG, JPEG, GIF and WebP (animated GIF and WebP play), BMP, ICO, SVG, Lottie `.json` and `.lottie`.
 - **Format detection.** pixkit reads the file extension, or the content itself when there's no extension (for example `https://cdn.com/img?id=3`).
 - **Disk cache** for network images, SVGs and Lotties.
+- **Memory friendly**: images are decoded at their display size, not full resolution.
 - **Built-in states.** A shimmer skeleton while loading, a tap-to-retry error view, and an "Add photo" empty state.
 - **Pick and crop.** Pick from the gallery or camera, then crop freely, to a fixed ratio, or to a circle.
 - **Forgiving SVG.** An SVG with no `viewBox` and a missing `width` or `height` still renders instead of showing blank.

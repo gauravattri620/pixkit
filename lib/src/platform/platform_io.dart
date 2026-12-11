@@ -15,18 +15,7 @@ Widget buildFile(FilePixSource s, PixRenderSpec spec) {
   final file = File(s.path);
   switch (s.format ?? PixFormat.fromPath(s.path)) {
     case PixFormat.raster:
-      return Image.file(
-        file,
-        width: spec.width,
-        height: spec.height,
-        fit: spec.fit,
-        alignment: spec.alignment,
-        color: spec.color,
-        colorBlendMode: spec.colorBlendMode,
-        gaplessPlayback: true,
-        frameBuilder: spec.frameBuilder,
-        errorBuilder: spec.errorBuilder,
-      );
+      return spec.raster(FileImage(file));
     case PixFormat.svg:
       return PixBytesView(
         id: s.path,

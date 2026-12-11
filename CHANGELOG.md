@@ -1,3 +1,8 @@
+## 0.2.0 (unreleased)
+
+- Decode images at their display size when `width` or `height` is set, saving memory (e.g. a 4000px photo in a 96px avatar).
+- All bitmap sources now fade in after loading, like network images did.
+
 ## 0.1.2
 
 - Use a smaller Buy Me a Coffee button in the README.

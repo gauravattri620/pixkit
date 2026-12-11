@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pix_resize.dart';
 import 'pix_source.dart';
 import 'platform/platform.dart' as platform;
 
@@ -28,6 +29,7 @@ class PixRenderSpec {
     this.animate = true,
     this.repeat = true,
     this.cacheManager,
+    this.devicePixelRatio = 1,
   });
 
   final WidgetBuilder placeholder;
@@ -42,21 +44,53 @@ class PixRenderSpec {
   final bool repeat;
   final BaseCacheManager? cacheManager;
 
+  /// Converts [width] and [height] to physical pixels for decoding.
+  final double devicePixelRatio;
+
   BaseCacheManager get cache => cacheManager ?? DefaultCacheManager();
 
   ColorFilter? get svgColorFilter => color == null
       ? null
       : ColorFilter.mode(color!, colorBlendMode ?? BlendMode.srcIn);
 
-  /// Shows [placeholder] until a raster image's first frame is ready.
+  /// Shows [placeholder] until the first frame is ready, then fades in.
   Widget frameBuilder(
     BuildContext context,
     Widget child,
     int? frame,
     bool wasSynchronouslyLoaded,
   ) {
-    if (wasSynchronouslyLoaded || frame != null) return child;
-    return placeholder(context);
+    if (wasSynchronouslyLoaded) return child;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: frame == null
+          ? KeyedSubtree(key: const ValueKey(0), child: placeholder(context))
+          : KeyedSubtree(key: const ValueKey(1), child: child),
+    );
+  }
+
+  /// Renders a bitmap, decoded no larger than its display size.
+  Widget raster(ImageProvider image) => Image(
+    image: resize(image),
+    width: width,
+    height: height,
+    fit: fit,
+    alignment: alignment,
+    color: color,
+    colorBlendMode: colorBlendMode,
+    gaplessPlayback: true,
+    frameBuilder: frameBuilder,
+    errorBuilder: errorBuilder,
+  );
+
+  /// Wraps [image] to decode at display size when the size is known.
+  ImageProvider resize(ImageProvider image) {
+    int? px(double? v) =>
+        v == null || !v.isFinite ? null : (v * devicePixelRatio).ceil();
+    final w = px(width);
+    final h = px(height);
+    if ((w == null && h == null) || fit == BoxFit.none) return image;
+    return PixResizeImage(image, width: w, height: h, fit: fit);
   }
 
   Widget errorBuilder(BuildContext context, Object error, StackTrace? _) =>
@@ -94,19 +128,13 @@ class PixView extends StatelessWidget {
   Widget _network(NetworkPixSource s) {
     final format = s.format ?? PixFormat.fromPath(s.url);
     if (format == PixFormat.raster) {
-      return CachedNetworkImage(
-        imageUrl: s.url,
-        httpHeaders: s.headers,
-        cacheKey: s.cacheKey,
-        cacheManager: spec.cacheManager,
-        width: spec.width,
-        height: spec.height,
-        fit: spec.fit,
-        alignment: spec.alignment,
-        color: spec.color,
-        colorBlendMode: spec.colorBlendMode,
-        placeholder: (context, _) => spec.placeholder(context),
-        errorWidget: (context, _, error) => spec.error(context, error),
+      return spec.raster(
+        CachedNetworkImageProvider(
+          s.url,
+          headers: s.headers,
+          cacheKey: s.cacheKey,
+          cacheManager: spec.cacheManager,
+        ),
       );
     }
     // SVG, Lottie or unknown: download through the disk cache, then render.
@@ -129,18 +157,7 @@ class PixView extends StatelessWidget {
     final format = s.format ?? PixFormat.fromPath(s.name);
     switch (format) {
       case PixFormat.raster:
-        return Image.asset(
-          s.name,
-          package: s.package,
-          width: spec.width,
-          height: spec.height,
-          fit: spec.fit,
-          alignment: spec.alignment,
-          color: spec.color,
-          colorBlendMode: spec.colorBlendMode,
-          frameBuilder: spec.frameBuilder,
-          errorBuilder: spec.errorBuilder,
-        );
+        return spec.raster(AssetImage(s.name, package: s.package));
       case PixFormat.svg:
         return PixBytesView(
           id: s.package == null ? s.name : 'packages/${s.package}/${s.name}',
@@ -180,18 +197,7 @@ class PixView extends StatelessWidget {
 Widget buildMemory(Uint8List bytes, PixFormat format, PixRenderSpec spec) {
   switch (format) {
     case PixFormat.raster:
-      return Image.memory(
-        bytes,
-        width: spec.width,
-        height: spec.height,
-        fit: spec.fit,
-        alignment: spec.alignment,
-        color: spec.color,
-        colorBlendMode: spec.colorBlendMode,
-        gaplessPlayback: true,
-        frameBuilder: spec.frameBuilder,
-        errorBuilder: spec.errorBuilder,
-      );
+      return spec.raster(MemoryImage(bytes));
     case PixFormat.svg:
       return buildSvgString(utf8.decode(bytes, allowMalformed: true), spec);
     case PixFormat.lottie:
