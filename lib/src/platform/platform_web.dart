@@ -8,6 +8,9 @@ import '../pix_source.dart';
 /// No platform file types on web.
 PixSource? sourceFromPlatformObject(Object value) => null;
 
+/// Web results are blob URLs: nothing to delete.
+Future<void> deleteTempFile(String path) async {}
+
 /// Renders a "file" on web, where paths are URLs (usually `blob:`).
 Widget buildFile(FilePixSource s, PixRenderSpec spec) {
   switch (s.format ?? PixFormat.fromPath(s.path)) {

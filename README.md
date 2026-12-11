@@ -149,6 +149,17 @@ final result = await PixPicker.pick(
 );
 ```
 
+#### Where picked files live
+
+On Android and iOS, picked and cropped images are saved in a temporary folder that the system can clear at any time. Upload the image right away, or copy it somewhere permanent:
+
+```dart
+onPicked: (result) => result.saveTo('${docsDir.path}/avatar.jpg'),
+// docsDir from path_provider's getApplicationDocumentsDirectory()
+```
+
+After cropping, pixkit deletes the uncropped copy it no longer needs. On web, results are in-memory `blob:` URLs. On macOS, the result is the user's original file, and pixkit never deletes it.
+
 #### Android: recover a photo after the app was closed
 
 Android can close your app to free memory while the camera is open. When the app reopens, the photo would normally be lost. Turn on `recoverLostPick` on one picker per screen to get it back through `onPicked`:

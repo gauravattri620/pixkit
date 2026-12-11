@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'pix_localizations.dart';
 import 'pix_source.dart';
+import 'platform/platform.dart' as platform;
 
 /// Where the user can pick an image from.
 enum PixPickSource { gallery, camera }
@@ -107,6 +108,9 @@ class PixPickerOptions {
 }
 
 /// A picked (and maybe cropped) image.
+///
+/// On Android and iOS the file lives in a temporary folder the system may
+/// clear: upload it, or keep it with [saveTo].
 @immutable
 class PixPickResult {
   const PixPickResult({required this.file, required this.cropped});
@@ -117,6 +121,9 @@ class PixPickResult {
   String get path => file.path;
 
   Future<Uint8List> readAsBytes() => file.readAsBytes();
+
+  /// Copies the image to [path], e.g. in your app's documents folder.
+  Future<void> saveTo(String path) => file.saveTo(path);
 
   PixSource get source => PixSource.file(file.path);
 }
@@ -136,6 +143,9 @@ abstract final class PixPicker {
 
   static bool get _isAndroid =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static bool get _ownsPickedFiles =>
+      _isAndroid || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
 
   /// Whether cropping works on this platform.
   static bool get canCrop =>
@@ -228,6 +238,9 @@ abstract final class PixPicker {
     );
     // The app survived, so drop the cropper's saved copy of this result.
     if (_isAndroid) await _cropper.recoverImage();
+    // The uncropped copy is no longer needed. Only mobile pickers make copies;
+    // elsewhere it may be the user's own file.
+    if (_ownsPickedFiles) await platform.deleteTempFile(picked.path);
     if (cropped == null) return null;
 
     return PixPickResult(file: XFile(cropped.path), cropped: true);

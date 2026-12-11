@@ -10,6 +10,13 @@ import '../pix_source.dart';
 PixSource? sourceFromPlatformObject(Object value) =>
     value is File ? PixSource.file(value.path) : null;
 
+/// Deletes a temporary file, ignoring errors.
+Future<void> deleteTempFile(String path) async {
+  try {
+    await File(path).delete();
+  } catch (_) {}
+}
+
 /// Renders a local file.
 Widget buildFile(FilePixSource s, PixRenderSpec spec) {
   final file = File(s.path);

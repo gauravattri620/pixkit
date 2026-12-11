@@ -4,6 +4,8 @@
 - All bitmap sources now fade in after loading, like network images did.
 - Android: recover a photo picked or cropped right before Android closed the app, with `PixImage(recoverLostPick: true)` or `PixPicker.recoverLost`.
 - Translatable built-in text with `PixLocalizations` and `PixLocalizations.delegate`.
+- `PixPickResult.saveTo` copies a picked image somewhere permanent.
+- Android/iOS: delete the uncropped temporary copy after cropping (or cancelling).
 - **Breaking:** `PixPickerLabels` fields are now nullable (`null` uses `PixLocalizations`).
 
 ## 0.1.2

@@ -73,7 +73,18 @@ Future<PixPickResult?> _recover(
       ),
     ),
   );
-  return PixPicker.recoverLost(ctx, options: options);
+  // runAsync reports errors itself, so carry them out by hand.
+  Object? error;
+  final result = await tester.runAsync<PixPickResult?>(() async {
+    try {
+      return await PixPicker.recoverLost(ctx, options: options);
+    } catch (e) {
+      error = e;
+      return null;
+    }
+  });
+  if (error != null) throw error!;
+  return result;
 }
 
 void main() {
@@ -155,11 +166,13 @@ void main() {
         ),
       ),
     );
-    final r = await PixPicker.pick(
-      ctx,
-      options: const PixPickerOptions(
-        sources: [PixPickSource.camera],
-        crop: PixCropOptions.free(),
+    final r = await tester.runAsync(
+      () => PixPicker.pick(
+        ctx,
+        options: const PixPickerOptions(
+          sources: [PixPickSource.camera],
+          crop: PixCropOptions.free(),
+        ),
       ),
     );
     expect(r?.cropped, isTrue);
