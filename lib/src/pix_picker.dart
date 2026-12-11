@@ -3,6 +3,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pix_localizations.dart';
 import 'pix_source.dart';
 
 /// Where the user can pick an image from.
@@ -11,22 +12,23 @@ enum PixPickSource { gallery, camera }
 /// Crop frame shape.
 enum PixCropShape { rectangle, circle }
 
-/// Text shown in the picker sheet.
+/// Text for one picker. Unset fields use [PixLocalizations].
 @immutable
 class PixPickerLabels {
   const PixPickerLabels({
     this.title,
-    this.gallery = 'Choose from gallery',
-    this.camera = 'Take a photo',
-    this.cropTitle = 'Crop image',
-    this.view = 'View photo',
+    this.gallery,
+    this.camera,
+    this.cropTitle,
+    this.view,
   });
 
+  /// Optional heading above the sheet options.
   final String? title;
-  final String gallery;
-  final String camera;
-  final String cropTitle;
-  final String view;
+  final String? gallery;
+  final String? camera;
+  final String? cropTitle;
+  final String? view;
 }
 
 /// Cropping options. Cropping runs on Android, iOS and web only.
@@ -244,6 +246,7 @@ abstract final class PixPicker {
     PixPickerLabels labels,
     bool canView,
   ) {
+    final l10n = PixLocalizations.of(context);
     return showModalBottomSheet<Object>(
       context: context,
       showDragHandle: true,
@@ -262,7 +265,7 @@ abstract final class PixPicker {
             if (canView)
               ListTile(
                 leading: const Icon(Icons.fullscreen),
-                title: Text(labels.view),
+                title: Text(labels.view ?? l10n.viewPhoto),
                 onTap: () => Navigator.pop(context, _viewChoice),
               ),
             for (final source in sources)
@@ -274,8 +277,8 @@ abstract final class PixPicker {
                 ),
                 title: Text(
                   source == PixPickSource.camera
-                      ? labels.camera
-                      : labels.gallery,
+                      ? labels.camera ?? l10n.takePhoto
+                      : labels.gallery ?? l10n.chooseFromGallery,
                 ),
                 onTap: () => Navigator.pop(context, source),
               ),
@@ -292,6 +295,8 @@ abstract final class PixPicker {
     PixPickerLabels labels,
   ) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = PixLocalizations.of(context);
+    final title = labels.cropTitle ?? l10n.cropTitle;
     final locked = crop.aspectRatio != null;
     final style = crop.shape == PixCropShape.circle
         ? CropStyle.circle
@@ -305,7 +310,7 @@ abstract final class PixPicker {
 
     return [
       AndroidUiSettings(
-        toolbarTitle: labels.cropTitle,
+        toolbarTitle: title,
         toolbarColor: scheme.surface,
         toolbarWidgetColor: scheme.onSurface,
         statusBarLight: scheme.brightness == Brightness.light,
@@ -318,7 +323,7 @@ abstract final class PixPicker {
         initAspectRatio: locked ? null : CropAspectRatioPreset.original,
       ),
       IOSUiSettings(
-        title: labels.cropTitle,
+        title: title,
         cropStyle: style,
         aspectRatioLockEnabled: locked,
         resetAspectRatioEnabled: !locked,
@@ -328,11 +333,11 @@ abstract final class PixPicker {
       WebUiSettings(
         context: context,
         translations: WebTranslations(
-          title: labels.cropTitle,
-          rotateLeftTooltip: 'Rotate left',
-          rotateRightTooltip: 'Rotate right',
-          cancelButton: 'Cancel',
-          cropButton: 'Crop',
+          title: title,
+          rotateLeftTooltip: l10n.rotateLeft,
+          rotateRightTooltip: l10n.rotateRight,
+          cancelButton: l10n.cancel,
+          cropButton: l10n.crop,
         ),
       ),
     ];

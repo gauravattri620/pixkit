@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pix_localizations.dart';
 import 'pix_picker.dart';
 import 'pix_preview.dart';
 import 'pix_renderer.dart';
@@ -331,7 +332,7 @@ class _PixImageState extends State<PixImage> {
       if (!_canPreview) return child;
       return Semantics(
         button: true,
-        label: 'View image',
+        label: PixLocalizations.of(context).viewImage,
         child: MouseRegion(
           cursor: SystemMouseCursors.zoomIn,
           child: GestureDetector(onTap: _openPreview, child: child),
@@ -341,7 +342,7 @@ class _PixImageState extends State<PixImage> {
 
     return Semantics(
       button: true,
-      label: 'Change image',
+      label: PixLocalizations.of(context).changeImage,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(

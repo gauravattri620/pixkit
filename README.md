@@ -227,6 +227,31 @@ PixPreview.gallery(
 
 The preview supports pinch to zoom, panning while zoomed, double-tap to zoom in and out, swiping between images, swiping down to close (`swipeToDismiss: false` turns it off), and Esc to close on desktop and web.
 
+### Translations
+
+All built-in text (tiles, picker sheet, cropper, screen reader hints) is English by default. To translate it, add a delegate to your app:
+
+```dart
+MaterialApp(
+  localizationsDelegates: [
+    PixLocalizations.delegate((locale) => switch (locale.languageCode) {
+      'es' => const PixLocalizations(
+          addPhoto: 'Añadir foto',
+          chooseFromGallery: 'Elegir de la galería',
+          takePhoto: 'Hacer una foto',
+          // ...
+        ),
+      _ => PixLocalizations.english,
+    }),
+    // ...your other delegates
+  ],
+)
+```
+
+With `flutter gen-l10n`, map your own strings: `(locale) { final t = lookupAppLocalizations(locale); return PixLocalizations(addPhoto: t.addPhoto, ...); }`.
+
+Text set on a widget (`PixPickerLabels`, `PixStateStyle.label`) still wins over translations.
+
 ### Custom states
 
 ```dart

@@ -3,6 +3,8 @@
 - Decode images at their display size when `width` or `height` is set, saving memory (e.g. a 4000px photo in a 96px avatar).
 - All bitmap sources now fade in after loading, like network images did.
 - Android: recover a photo picked or cropped right before Android closed the app, with `PixImage(recoverLostPick: true)` or `PixPicker.recoverLost`.
+- Translatable built-in text with `PixLocalizations` and `PixLocalizations.delegate`.
+- **Breaking:** `PixPickerLabels` fields are now nullable (`null` uses `PixLocalizations`).
 
 ## 0.1.2
 

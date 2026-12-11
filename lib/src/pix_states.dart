@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import 'pix_localizations.dart';
+
 /// Default loading state: a shimmering skeleton.
 class PixSkeleton extends StatelessWidget {
   const PixSkeleton({super.key, this.width, this.height});
@@ -79,7 +81,9 @@ class PixErrorView extends StatelessWidget {
       height: height,
       style: style,
       icon: Icons.broken_image_outlined,
-      label: onRetry == null ? "Couldn't load image" : 'Tap to retry',
+      label: onRetry == null
+          ? PixLocalizations.of(context).loadFailed
+          : PixLocalizations.of(context).tapToRetry,
       onTap: onRetry,
     );
   }
@@ -105,7 +109,7 @@ class PixEmptyView extends StatelessWidget {
       height: height,
       style: style,
       icon: Icons.add_a_photo_outlined,
-      label: 'Add photo',
+      label: PixLocalizations.of(context).addPhoto,
     );
   }
 }

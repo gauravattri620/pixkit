@@ -13,6 +13,7 @@ export 'package:image_cropper/image_cropper.dart'
 export 'package:image_picker/image_picker.dart' show CameraDevice, XFile;
 
 export 'src/pix_image.dart';
+export 'src/pix_localizations.dart';
 export 'src/pix_picker.dart';
 export 'src/pix_preview.dart';
 export 'src/pix_renderer.dart' show PixErrorBuilder;
